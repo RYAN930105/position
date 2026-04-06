@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>祥和園 - 智能餐廳訂位系統</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #c0392b; 
+        }
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            background-color: #f4f7f6;
+            padding: 20px 0;
+        }
+        .container { max-width: 800px; }
+        .main-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            background: white;
+        }
+        .header-banner {
+            background: linear-gradient(135deg, var(--primary-color), #c0392b);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .nav-tabs { border: none; justify-content: center; margin-top: -25px; }
+        .nav-link {
+            background: #fff !important;
+            border: none !important;
+            margin: 0 5px;
+            border-radius: 50px !important;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            color: #777;
+            padding: 10px 25px;
+            font-weight: bold;
+        }
+        .nav-link.active { color: var(--accent-color) !important; box-shadow: 0 4px 15px rgba(192, 57, 43, 0.2); }
+        .booking-form { padding: 35px; background: white; }
+        
+        .title-btn-group .btn { padding: 4px 12px; font-size: 0.9rem; }
+        .admin-panel { background-color: #fcf3f3; border-radius: 15px; padding: 25px; border: 2px dashed #e6b0aa; }
+        
+        .admin-section-box {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .btn-submit {
+            background-color: var(--accent-color);
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        
+        .holiday-tag {
+            display: inline-block;
+            background: #fff5f5;
+            border: 1px solid #ffa39e;
+            color: #cf1322;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin: 3px;
+            font-size: 0.85rem;
+        }
+        .holiday-tag .btn-close { font-size: 0.6rem; margin-left: 5px; }
+
+        .social-icons img { width: 35px; height: 35px; margin: 0 8px; }
+
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.85);
+            z-index: 9999;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+    <div class="spinner-grow text-danger"></div>
+    <div class="mt-2 fw-bold">處理中...</div>
+</div>
+
+<div class="container">
+    <div class="main-card card">
+        <div class="header-banner">
+            <h1 class="fw-bold">祥和園</h1>
+            <p>石門活魚 · 專業定位系統</p>
+            <div class="mt-3 small">
+                <a href="#" class="text-white text-decoration-none">
+                    <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" style="width:18px; filter:invert(1); margin-right:5px;">
+                    桃園市龍潭區中正路三坑段779號
+                </a>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs" id="modeTab">
+            <li class="nav-item">
+                <button class="nav-link active" id="customer-tab" data-bs-toggle="tab" data-bs-target="#customerContent">顧客訂位</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="admin-tab" data-bs-toggle="tab" data-bs-target="#adminContent">店家管理</button>
+            </li>
+        </ul>
+
+        <div class="tab-content booking-form">
+            <div class="tab-pane fade show active" id="customerContent">
+                <div id="customerFormWrapper" style="position: relative;">
+                    <div id="systemClosedOverlay" style="display:none; position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.98); z-index:100; text-align:center; padding-top:50px;">
+                        <h3 class="text-danger fw-bold">暫不開放系統</h3>
+                        <p>請來電定位：<br><b>0921-183-003</b></p>
+                    </div>
+
+<div class="alert alert-light border-start border-danger border-4 mb-4" style="background-color: #fffafa; border-radius: 10px;">
+    <h6 class="fw-bold text-dark"><span class="me-2">📢</span>祥和園訂位須知：</h6>
+    <ol class="small mb-0 text-muted" style="line-height: 1.8;">
+        <li>假日中午時段僅開放 11:00、13:00 兩時段，其餘時間不開放線上訂位。</li>
+        <li>若有特殊時段或多人聚餐，建議致電：<a href="tel:0921183003" class="text-decoration-none fw-bold" style="color: #007bff;">0921-183-003</a>。</li>
+        <li>完成訂位後，系統會立即發送 Gmail 確認信，並於前一天再次發信提醒。</li>
+    </ol>
+</div>
+
+
+                        <form id="mainBookingForm">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold small">姓名 / 姓氏</label>
+                                <input type="text" id="custName" class="form-control" placeholder="請輸入姓名" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold small">稱謂</label>
+                                <div class="btn-group title-btn-group d-flex">
+                                    <input type="radio" class="btn-check" name="titleOption" id="mr" value="先生" checked>
+                                    <label class="btn btn-outline-danger" for="mr">先生</label>
+                                    <input type="radio" class="btn-check" name="titleOption" id="ms" value="小姐">
+                                    <label class="btn btn-outline-danger" for="ms">小姐</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">聯絡電話</label>
+                                <input type="tel" id="bookPhone" class="form-control" placeholder="0912-345-678" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">📅 預約日期</label>
+                                <input type="date" id="bookDate" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">⏰ 預約時段</label>
+                                <div id="timeContainer">
+                                    <select id="bookTime" class="form-select" required>
+                                        <option value="">請先選取日期</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">👥 用餐人數 / 桌數</label>
+                                <input type="text" id="bookGuests" class="form-control" placeholder="例如：12人" required>
+                                <small id="guestAlert" class="text-danger d-none mt-1">⚠️ 超過10人或1桌建議致電確認</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">📧 電子信箱</label>
+                                <div id="emailWrapper">
+                                    <div class="input-group">
+                                        <input type="text" id="emailUser" class="form-control" placeholder="aabb123">
+                                        <span class="input-group-text">@gmail.com</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-link btn-sm p-0 mt-1" id="switchMail">填寫其他類型信箱</button>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small">✍️ 備註需求</label>
+                            <textarea id="bookNote" class="form-control" rows="3" placeholder="有任何特殊需求請告知"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-submit w-100 text-white mt-2">提交訂位資訊</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="adminContent">
+                <div id="adminAuthArea" class="text-center py-5">
+                    <h5 class="mb-3">管理員驗證</h5>
+                    <div class="d-flex justify-content-center">
+                        <input type="password" id="adminCode" class="form-control w-50" placeholder="驗證碼">
+                        <button class="btn btn-dark ms-2" onclick="verifyAdmin()">驗證</button>
+                    </div>
+                </div>
+
+                <div id="adminRealPanel" class="admin-panel d-none">
+                    <h5 class="mb-4 fw-bold text-danger">⚙️ 祥和園後台管理</h5>
+                    
+                    <div class="admin-section-box">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="sysToggle">
+                            <label class="form-check-label fw-bold" for="sysToggle">暫停線上定位系統</label>
+                        </div>
+                    </div>
+
+                    <div class="admin-section-box">
+                        <p class="fw-bold text-primary mb-2">管理者手動加單</p>
+                        <p class="text-muted small">管理者模式下，所有欄位均可自由填寫，不受時段限制。</p>
+                        <button class="btn btn-primary btn-sm w-100" onclick="enableAdminAdd()">開啟手動加單介面</button>
+                    </div>
+
+                    <div class="admin-section-box">
+                        <p class="fw-bold mb-2">國定假日管理</p>
+                        <div class="input-group input-group-sm mb-2">
+                            <input type="date" id="holidayDate" class="form-control">
+                            <button class="btn btn-danger" onclick="addHoliday()">新增</button>
+                        </div>
+                        <div id="holidayListArea"></div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-dark btn-sm" onclick="window.open('https://docs.google.com/spreadsheets/d/1n7zWc_YNU1HAkxOWjHN-eRLJrzLekNq_bf8gxJXqK_I/edit?usp=sharing')">📂 打開 Excel 資料庫</button>
+                        <button class="btn btn-success fw-bold" onclick="exportData()">📥 匯出今日訂位資料 (CSV)</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="location.reload()">登出後台</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+<div class="p-4 bg-light text-center border-top">
+            <div class="social-icons">
+                <span class="small fw-bold me-2" style="color: var(--primary-color); vertical-align: middle;">歡迎查詢</span>
+                <a href="https://line.me/R/ti/p/@212ectlq" target="_blank"><img src="https://upload.wikimedia.org/wikipedia/commons/4/41/LINE_logo.svg"></a>
+                <a href="https://www.facebook.com/profile.php?id=100064209360025" target="_blank"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg"></a>
+                <a href="https://www.instagram.com/xiangheyuan_livefish" target="_blank"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg"></a>
+                <a href="https://maps.google.com/?cid=13553261701284761329&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQ" target="_blank">
+                    <img src="map.png" alt="map" style="width: 35px; height: 35px; vertical-align: middle;">
+                </a>
+            </div>
+        </div>
+
+
+
+
+
+    </div>
+</div>
+
+<script>               
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzLM8g7Xr1Tp8FDMz9yqRjLWk6WchsbpvZH_iPmSaJOSqkFU4kXIK2h1wVcB3f9RtxtOg/exec";
+    const SECRET = "8888";
+    let holidays = JSON.parse(localStorage.getItem('sh_holidays') || "[]");
+
+    const dateIn = document.getElementById('bookDate');
+    const timeSel = document.getElementById('bookTime');
+    const guestIn = document.getElementById('bookGuests');
+    const guestAlert = document.getElementById('guestAlert');
+    
+    let isAdminMode = false;
+    let isOtherMail = false;
+
+    dateIn.setAttribute('min', new Date().toISOString().split('T')[0]);
+
+    guestIn.addEventListener('input', function() {
+        if (this.value.includes('桌') || parseInt(this.value) > 10) guestAlert.classList.remove('d-none');
+        else guestAlert.classList.add('d-none');
+    });
+
+    dateIn.addEventListener('change', function() {
+        if (isAdminMode) return;
+        const selDateStr = this.value;
+        const isWeekend = ([0, 6].includes(new Date(selDateStr).getDay()));
+        const isHoliday = holidays.includes(selDateStr);
+        
+        timeSel.innerHTML = '<option value="">請選擇時段</option>';
+        if (isWeekend || isHoliday) {
+            const skip = ["11:30", "12:00", "12:30"];
+            for (let h = 11; h <= 19.5; h += 0.5) {
+                const t = `${Math.floor(h)}:${h % 1 === 0.5 ? '30' : '00'}`;
+                if (!skip.includes(t)) timeSel.innerHTML += `<option value="${t}">${t}</option>`;
+            }
+        } else {
+            for (let h = 11; h <= 18.5; h += 0.5) {
+                timeSel.innerHTML += `<option value="${Math.floor(h)}:${h % 1 === 0.5 ? '30' : '00'}">${Math.floor(h)}:${h % 1 === 0.5 ? '30' : '00'}</option>`;
+            }
+        }
+    });
+
+    // 匯出功能 (範例導向)
+    function exportData() {
+        alert('正在從資料庫請求今日報表...');
+        window.open('https://docs.google.com/spreadsheets/d/1n7zWc_YNU1HAkxOWjHN-eRLJrzLekNq_bf8gxJXqK_I/export?format=csv');
+    }
+
+    // 提交表單
+    document.getElementById('switchMail').addEventListener('click', function() {
+        const wrap = document.getElementById('emailWrapper');
+        if (!isOtherMail) wrap.innerHTML = `<input type="email" id="fullEmail" class="form-control" placeholder="example@mail.com">`;
+        else wrap.innerHTML = `<div class="input-group"><input type="text" id="emailUser" class="form-control" placeholder="名稱"><span class="input-group-text">@gmail.com</span></div>`;
+        isOtherMail = !isOtherMail;
+        this.innerText = isOtherMail ? '返回 Gmail 快速輸入' : '填寫其他類型信箱';
+    });
+
+    function verifyAdmin() {
+        if (document.getElementById('adminCode').value === SECRET) {
+            isAdminMode = true;
+            document.getElementById('adminAuthArea').classList.add('d-none');
+            document.getElementById('adminRealPanel').classList.remove('d-none');
+            renderHolidays();
+        } else alert('驗證碼錯誤');
+    }
+
+    function addHoliday() {
+        const d = document.getElementById('holidayDate').value;
+        if (d && !holidays.includes(d)) {
+            holidays.push(d);
+            localStorage.setItem('sh_holidays', JSON.stringify(holidays));
+            renderHolidays();
+        }
+    }
+
+    function removeHoliday(date) {
+        holidays = holidays.filter(h => h !== date);
+        localStorage.setItem('sh_holidays', JSON.stringify(holidays));
+        renderHolidays();
+    }
+
+    function renderHolidays() {
+        const area = document.getElementById('holidayListArea');
+        area.innerHTML = holidays.map(h => `<span class="holiday-tag">${h}<button type="button" class="btn-close" onclick="removeHoliday('${h}')"></button></span>`).join('');
+    }
+
+    function enableAdminAdd() {
+        new bootstrap.Tab(document.getElementById('customer-tab')).show();
+        document.getElementById('timeContainer').innerHTML = `<input type="text" id="bookTime" class="form-control" placeholder="手動填寫 (如 12:15)">`;
+        if(!isOtherMail) document.getElementById('emailUser').value = "ryanweb0000";
+    }
+
+    document.getElementById('sysToggle').addEventListener('change', function() {
+        document.getElementById('systemClosedOverlay').style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('mainBookingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const loader = document.getElementById('loadingOverlay');
+        loader.style.display = 'flex';
+        const mail = isOtherMail ? document.getElementById('fullEmail').value : document.getElementById('emailUser').value + "@gmail.com";
+        
+// 修改後的 payload (HTML 部分)
+const payload = {
+    name: document.getElementById('custName').value + document.querySelector('input[name="titleOption"]:checked').value,
+    date: dateIn.value,
+    time: document.getElementById('bookTime').value,
+    guests: guestIn.value,
+    phone: document.getElementById('bookPhone').value,
+    email: mail, // 只留這個，代表「這筆訂位相關的聯絡人」
+    note: document.getElementById('bookNote').value,
+    isAdmin: isAdminMode
+};
+        fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) })
+        .then(() => {
+            loader.style.display = 'none';
+            alert('訂位提交成功！');
+            location.reload();
+        }).catch(() => {
+            loader.style.display = 'none';
+            alert('提交失敗');
+        });
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
